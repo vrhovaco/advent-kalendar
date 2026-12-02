@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7c6d4">
+<meta name="description" content="Advent kalendar za Valentinu. Od Vrleta, moja beba. Jedna kutija svaki dan, do Božića.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Advent Kalendar">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Advent kalendar za Valentinu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<!--
+  ============================================================
+  CIJELI KALENDAR JE OVDJE. Mijenjaš samo ovaj blok.
+  Ako promijeniš ime, promijeni i <title> iznad.
+
+  otkljucano: true   sve kutije se otvaraju dok uređuješ
+  otkljucano: false  ona otvara samo današnju i prošle
+                     (danas = Europe/Ljubljana)
+  pamcenje: 6        povećaj broj kad hoćeš da sve kutije opet budu zatvorene
+
+  tip:
+    "pismo"  tekst. Novi red pišeš kao \n
+    "lista"  stavke: ["jedan", "dva"]
+    "slika"  src: "slike/02.jpg"
+    "audio"  src: "audio/04.m4a"   (iPhone)  ili yt: "ID" za pjesmu s YouTubea
+    "video"  src: "video/20.mp4"
+    "vauzer" naslov i tekst idu na karticu. Drži je da je sačuva.
+
+  primjer: true stavlja oznaku "Primjer" dok riječi nisu tvoje.
+  Kad upišeš pravo, stavi primjer: false.
+
+  Kutija 1 = 4.12.2026. Kutija 35 = 7.1.2027, Božić.
+  35 kutija, od petka 4.12. do Božića.
+  Kutije 1 i 7 stoje jedna uz drugu (1.7.). Kutije 11 i 6 stoje jedna uz drugu (11.6.).
+  Vaučer važi do datuma u vaziDo. Potpis je "od".
+  Ako u rečenici ima navodnik, stavi \"
+  ============================================================
+-->
+<script>
+window.KALENDAR = {
+  za: "Valentina",
+  od: "Vrleta",
+  milo: "moja beba",
+  zaKoga: "Valentinu",
+  otkljucano: false,
+  pamcenje: 6,
+  zona: "Europe/Ljubljana",
+  prvaVrata: "2026-12-04",
+  vaziDo: "30.6.2027.",
+
+  dani: [
+    {
+      dan: 1,
+      tip: "pismo",
+      naslov: "Što ode bez pozdrava?",
+      tekst: "Što ode bez pozdrava? Eto kako je počelo i od tada ne prestaje. Uspjela si otići bez pozdrava, a ipak si ostala u mom srcu. Volim te najviše. 🤍"
+    },
+    {
+      dan: 2,
+      tip: "slika",
+      naslov: "Ti i ćuko",
+      src: "slike/02.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 3,
+      tip: "lista",
+      naslov: "Kako te zovem",
+      stavke: ["moja bebica", "moj tupan", "moja pačalinka 🐤 🦆"]
+    },
+    {
+      dan: 4,
+      tip: "audio",
+      naslov: "Glas",
+      src: "audio/04.m4a",
+      tekst: "Volim te najviše na cijelom svijetu"
+    },
+    {
+      dan: 5,
+      tip: "slika",
+      naslov: "Ti i Archi u Zagrebu",
+      src: "slike/05.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 6,
+      tip: "video",
+      naslov: "Moj omiljeni poncho",
+      src: "video/06.mp4",
+      tekst: "Volim te."
+    },
+    {
+      dan: 7,
+      tip: "pismo",
+      naslov: "Naš dan",
+      tekst: "Iako smo ovaj dan tek kasnije izabrali, stvarno je najljepši dan u mom životu. Dan kad samo stvarno ti i ja postali MI. 🤍",
+      fusnota: "Pogledaj kutije. Koji datum prave."
+    },
+    {
+      dan: 8,
+      tip: "audio",
+      naslov: "Glas",
+      src: "audio/08.m4a",
+      tekst: "Volim te najviše na cijelom svijetu"
+    },
+    {
+      dan: 9,
+      tip: "slika",
+      naslov: "Moj najljepši osmjeh",
+      src: "slike/09.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 10,
+      tip: "vauzer",
+      naslov: "Minecraft Kinder Joy",
+      tekst: "Jedan je tvoj."
+    },
+    {
+      dan: 11,
+      tip: "pismo",
+      naslov: "Na rastanku",
+      tekst: "Na rastanku si me poljubila. Sjedio sam. Nisam vjerovao da se to desilo. Stvarno sam bio očaran i najsretniji čovjek na svijetu. Još uvijek sam. Volim što te imam🤍",
+      fusnota: "Pogledaj zašto baš na rastanku, i koji datum kutije prave."
+    },
+    {
+      dan: 12,
+      tip: "video",
+      naslov: "Moj najljepši osmijeh",
+      src: "video/12.mp4",
+      tekst: "Volim osmjeh tvoj."
+    },
+    {
+      dan: 13,
+      tip: "slika",
+      naslov: "Poljubac",
+      src: "slike/13.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 14,
+      tip: "video",
+      naslov: "Upsii",
+      src: "video/14.mp4",
+      tekst: "Oo jebo im ja mater 🤣"
+    },
+    {
+      dan: 15,
+      tip: "vauzer",
+      naslov: "Plazma od banane",
+      tekst: "Najveće pakovanje što postoji."
+    },
+    {
+      dan: 16,
+      tip: "slika",
+      naslov: "Tvoj passenger prince",
+      src: "slike/16.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 17,
+      tip: "pismo",
+      naslov: "Stvarno si lijepa",
+      tekst: "Stvarno si lijepa. Ne kad se spremiš. I ujutru, i kad se namrštiš, i kad me gledaš. 🤍 Ne prelazim preko toga."
+    },
+    {
+      dan: 18,
+      tip: "audio",
+      naslov: "Glas",
+      src: "audio/18.m4a",
+      tekst: "Volim te najviše na cijelom svijetu"
+    },
+    {
+      dan: 19,
+      tip: "slika",
+      naslov: "Nas dvoje",
+      src: "slike/19.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 20,
+      tip: "audio",
+      naslov: "Da te ljubim noćima",
+      yt: "ekya-Tbge6k",
+      tekst: "Luna. Da me ljubiš noćima."
+    },
+    {
+      dan: 21,
+      tip: "vauzer",
+      naslov: "Biscoff cimet rolnica",
+      tekst: "Kad god poželiš, častim."
+    },
+    {
+      dan: 22,
+      tip: "pismo",
+      naslov: "Jaa teebe voooolim",
+      tekst: "Jaa teebe voooolim. Baš onako kako ti kažeš, e to je moj omiljeni zvuk. 🤍 Stvarno te volim."
+    },
+    {
+      dan: 23,
+      tip: "slika",
+      naslov: "Moj prvi instant sa tobom",
+      src: "slike/23.jpg",
+      tekst: "Lik od 30 godina kači instant 😂"
+    },
+    {
+      dan: 24,
+      tip: "video",
+      naslov: "Masaža",
+      src: "video/24.mp4",
+      tekst: "Obožavam tvoju guzicu."
+    },
+    {
+      dan: 25,
+      tip: "video",
+      naslov: "Spužva Bob 😂",
+      src: "video/25.mp4",
+      tekst: "Volim te."
+    },
+    {
+      dan: 26,
+      tip: "slika",
+      naslov: "Avantura na Kozari",
+      src: "slike/26.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 27,
+      tip: "audio",
+      naslov: "Gde ljubav putuje",
+      yt: "uSw5YRg4NiA",
+      tekst: "Tanja Savić."
+    },
+    {
+      dan: 28,
+      tip: "slika",
+      naslov: "Wunder i mi",
+      src: "slike/28.jpg",
+      tekst: "Volim te"
+    },
+    {
+      dan: 29,
+      tip: "audio",
+      naslov: "Čestitka za novu godinu",
+      src: "audio/29.m4a",
+      tekst: "Volim te najviše na cijelom svijetu"
+    },
+    {
+      dan: 30,
+      tip: "vauzer",
+      naslov: "Masaža",
+      tekst: "Od mene. Ti legneš, ja radim, dok ne kažeš dosta."
+    },
+    {
+      dan: 31,
+      tip: "vauzer",
+      naslov: "Palačinke u Good Foodu",
+      tekst: "Već znam da ćeš izabrati medeno srce"
+    },
+    {
+      dan: 32,
+      tip: "slika",
+      naslov: "Zekonjaa",
+      src: "slike/32.jpg",
+      tekst: "Volim te i moramo ponovo ići u Aris"
+    },
+    {
+      dan: 33,
+      tip: "pismo",
+      naslov: "Naši emoji",
+      tekst: "Ja sam 🐵. Ti si 🐤 🦆 🐣. I moja bebica. 🤍"
+    },
+    {
+      dan: 34,
+      tip: "lista",
+      naslov: "Jedan dan samo za tebe",
+      stavke: ["kad god", "ti biraš kuda", "ja hoću samo da si pored mene"]
+    },
+    {
+      dan: 35,
+      tip: "pismo",
+      naslov: "Sretan Božić",
+      tekst: "Sretan Božić. Hristos se rodi. Moja beba 🤍 Stvarno si mi mir. Volim te."
+    },
+  ]
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,520;0,9..144,640;1,9..144,520&family=Great+Vibes&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23f7c6d4' width='32' height='32' rx='8'/%3E%3Cpath d='M16 26 C8 19 4 14 8 10 C11 7 15 8 16 12 C17 8 21 7 24 10 C28 14 24 19 16 26Z' fill='%23fff' stroke='%23d4537a' stroke-width='1.2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css?v=22">
+</head>
+<body>
+<main class="stranica">
+  <header id="zaglavlje" class="zaglavlje"></header>
+  <p id="pregled" class="pregled" hidden></p>
+  <div id="mreza" class="mreza" aria-label="Kutije"></div>
+  <p id="dno" class="dno"></p>
+</main>
+<div id="poruka" class="poruka" role="status" hidden></div>
+<div id="zavjesa" class="zavjesa" hidden></div>
+<noscript>
+  <p class="noscript">Kalendar treba uključen JavaScript da bi se vrata otvarala.</p>
+</noscript>
+<script src="kalendar.js?v=22"></script>
+</body>
+</html>
