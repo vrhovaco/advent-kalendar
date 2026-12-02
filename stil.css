@@ -929,22 +929,20 @@ button {
 
 .video-okvir {
   position: relative;
-  overflow: hidden;
   border-radius: 16px;
   background: #5c2436;
-  aspect-ratio: 4 / 5;
 }
 
 .video-okvir video {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  max-height: 70vh;
+  min-height: 220px;
   object-fit: contain;
-  opacity: 0;
-  background: #5c2436;
+  border-radius: 16px;
+  background: #2a1218;
 }
-
-.video-okvir video.spreman { opacity: 1; }
 
 .video-prazno {
   position: absolute;

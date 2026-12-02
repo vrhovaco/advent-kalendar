@@ -718,14 +718,12 @@
     v.controls = true;
     v.playsInline = true;
     v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
     v.preload = "metadata";
     v.src = dan.src || "";
-    v.addEventListener("loadeddata", function () {
-      v.classList.add("spreman");
-      okvir.classList.add("ima-video");
-    });
+    if (dan.src) okvir.classList.add("ima-video");
     v.addEventListener("error", function () {
-      v.remove();
+      okvir.classList.remove("ima-video");
     });
 
     var opis = document.createElement("p");
@@ -733,7 +731,6 @@
     opis.textContent = dan.tekst || "";
     okvir.append(prazno, v);
     tijelo.append(okvir, opis);
-    if (!dan.src) v.dispatchEvent(new Event("error"));
   }
 
   function vauzer(dan, tijelo) {
