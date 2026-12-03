@@ -552,12 +552,27 @@
     p.className = "pismo";
     tekst(p, dan.tekst);
     tijelo.appendChild(p);
-    if (dan.fusnota) {
-      var f = document.createElement("p");
-      f.className = "fusnota";
-      f.textContent = dan.fusnota;
-      tijelo.appendChild(f);
-    }
+    if (dan.fusnota) fusnota(dan, tijelo);
+    if (dan.kartica) kartica(dan, tijelo);
+  }
+
+  function fusnota(dan, tijelo) {
+    var f = document.createElement("p");
+    f.className = "fusnota";
+    f.textContent = dan.fusnota;
+    tijelo.appendChild(f);
+  }
+
+  function kartica(dan, tijelo) {
+    var img = document.createElement("img");
+    img.className = "vauzer-slika";
+    img.alt = "Obećanje. Uvijek zajedno. Potpis: Vrle";
+    var hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "Drži sliku prstom da je sačuvaš u Fotografije.";
+    tijelo.append(img, hint);
+    var spremno = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    spremno.catch(function () {}).then(function () { img.src = crtajZajedno(dan.kartica); });
   }
 
   function lista(dan, tijelo) {
@@ -706,6 +721,7 @@
 
     kutija.append(prazno, zvuk, opis);
     tijelo.appendChild(kutija);
+    if (dan.fusnota) fusnota(dan, tijelo);
     if (!dan.src) player.dispatchEvent(new Event("error"));
   }
 
@@ -746,7 +762,7 @@
   function vauzer(dan, tijelo) {
     var img = document.createElement("img");
     img.className = "vauzer-slika";
-    img.alt = (dan.naslov || "Vaučer") + ". Važi do " + (K.vaziDo || "") + " Potpis: " + (K.od || "");
+    img.alt = (dan.naslov || "Vaučer") + ". Važi do " + (K.vaziDo || "") + " Potpis: Vrle";
     var hint = document.createElement("p");
     hint.className = "hint";
     hint.textContent = "Drži sliku prstom da je sačuvaš u Fotografije.";
@@ -779,25 +795,13 @@
     okvir(g, 50, 50, w - 100, h - 100, 14);
     g.stroke();
 
-    bijeloSrce(g, w / 2, 148, 1.15);
-
-    g.fillStyle = "#8e3a52";
-    g.font = "600 20px Outfit, sans-serif";
-    g.textAlign = "center";
-    g.fillText("OBEĆANJE", w / 2, 214);
-
-    g.fillStyle = "#8e3a52";
-    g.font = "500 18px Outfit, sans-serif";
-    g.fillText("za " + (K.za || ""), w / 2, 248);
-
-    g.fillStyle = "#c45b78";
-    g.font = "34px 'Great Vibes', cursive";
-    g.fillText(K.milo || "", w / 2, 286);
+    zaglavljeObecanja(g, w);
 
     g.fillStyle = "#4a2030";
-    g.font = "640 60px Fraunces, Georgia, serif";
+    g.font = "640 56px Fraunces, Georgia, serif";
+    g.textAlign = "center";
     var naslovLinije = prelomi(g, dan.naslov || "", 620);
-    var y = 390;
+    var y = 400;
     naslovLinije.forEach(function (linija) {
       g.fillText(linija, w / 2, y);
       y += 68;
@@ -825,9 +829,127 @@
     g.font = "500 26px Outfit, sans-serif";
     g.fillText("Važi do " + (K.vaziDo || ""), w / 2, 890);
 
-    g.fillStyle = "#4a2030";
+    potpisVrle(g, w / 2, 980);
+
+    return c.toDataURL("image/png");
+  }
+
+  function zaglavljeObecanja(g, w) {
+    bijeloSrce(g, w / 2, 112, 1);
+    g.textAlign = "center";
+    g.fillStyle = "#8e3a52";
+    g.font = "56px 'Great Vibes', cursive";
+    g.fillText("Obećanje", w / 2, 188);
+    g.font = "500 20px Outfit, sans-serif";
+    g.fillText("od Vrleta", w / 2, 222);
+    g.font = "640 30px Fraunces, Georgia, serif";
+    g.fillText("za Valentinu", w / 2, 260);
+    g.fillStyle = "#c45b78";
     g.font = "42px 'Great Vibes', cursive";
-    g.fillText(K.od || "", w / 2, 970);
+    g.fillText("moju bebicu", w / 2, 308);
+  }
+
+  function potpisVrle(g, x, y) {
+    g.fillStyle = "#4a2030";
+    g.font = "54px 'Great Vibes', cursive";
+    g.textAlign = "center";
+    var ime = "Vrle";
+    g.fillText(ime, x, y);
+    var sirina = g.measureText(ime).width;
+    g.strokeStyle = "#4a2030";
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(x - sirina / 2, y + 10);
+    g.lineTo(x + sirina / 2, y + 10);
+    g.stroke();
+  }
+
+  function crtajZajedno(kartica) {
+    var w = 800;
+    var h = 1200;
+    var c = document.createElement("canvas");
+    c.width = w * 2;
+    c.height = h * 2;
+    var g = c.getContext("2d");
+    g.scale(2, 2);
+
+    var pozadina = g.createLinearGradient(0, 0, 0, h);
+    pozadina.addColorStop(0, "#fff7f4");
+    pozadina.addColorStop(0.45, "#ffe4ec");
+    pozadina.addColorStop(1, "#f8d7a8");
+    g.fillStyle = pozadina;
+    g.fillRect(0, 0, w, h);
+
+    g.strokeStyle = "#c45b78";
+    g.lineWidth = 4;
+    okvir(g, 28, 28, w - 56, h - 56, 28);
+    g.stroke();
+    g.strokeStyle = "#e2c27a";
+    g.lineWidth = 2;
+    okvir(g, 44, 44, w - 88, h - 88, 20);
+    g.stroke();
+    g.strokeStyle = "#e7b4c4";
+    g.lineWidth = 1;
+    okvir(g, 56, 56, w - 112, h - 112, 14);
+    g.stroke();
+
+    [90, w - 90].forEach(function (x) {
+      [90, h - 90].forEach(function (y) {
+        bijeloSrce(g, x, y, 0.55);
+      });
+    });
+
+    zaglavljeObecanja(g, w);
+
+    g.textAlign = "center";
+    g.fillStyle = "#4a2030";
+    g.font = "64px 'Great Vibes', cursive";
+    g.fillText(kartica.naslov || "", w / 2, 400);
+
+    g.font = "italic 520 28px Fraunces, Georgia, serif";
+    var y = 456;
+    String(kartica.recenica || "").split("\n").forEach(function (pasus) {
+      prelomi(g, pasus, 640).forEach(function (linija) {
+        g.fillText(linija, w / 2, y);
+        y += 40;
+      });
+    });
+
+    g.strokeStyle = "#e2c27a";
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(220, y + 16);
+    g.lineTo(w - 220, y + 16);
+    g.stroke();
+    bijeloSrce(g, w / 2, y + 16, 0.42);
+
+    var reci = kartica.reci || [];
+    y += 72;
+    reci.forEach(function (rec, i) {
+      var zadnja = i === reci.length - 1;
+      var predzadnja = i === reci.length - 2;
+      if (zadnja) y += 36;
+      if (predzadnja) {
+        g.fillStyle = "#8e3a52";
+        g.font = "600 24px Outfit, sans-serif";
+      } else if (zadnja) {
+        g.fillStyle = "#c45b78";
+        g.font = "64px 'Great Vibes', cursive";
+      } else if (i % 2 === 0) {
+        g.fillStyle = "#4a2030";
+        g.font = "40px 'Great Vibes', cursive";
+      } else {
+        g.fillStyle = "#4a2030";
+        g.font = "italic 520 28px Fraunces, Georgia, serif";
+      }
+      g.fillText(rec, w / 2, y);
+      y += zadnja ? 72 : 56;
+    });
+
+    g.fillStyle = "#8e3a52";
+    g.font = "500 24px Outfit, sans-serif";
+    g.fillText("Važi uvijek.", w / 2, h - 150);
+    potpisVrle(g, w / 2, h - 80);
 
     return c.toDataURL("image/png");
   }
