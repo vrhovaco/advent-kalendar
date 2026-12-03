@@ -566,13 +566,15 @@
   function kartica(dan, tijelo) {
     var img = document.createElement("img");
     img.className = "vauzer-slika";
-    img.alt = "Obećanje. Uvijek zajedno. Potpis: Vrle";
+    img.alt = "Obećanje. Zauvijek zajedno. Potpis: Vrle";
     var hint = document.createElement("p");
     hint.className = "hint";
     hint.textContent = "Drži sliku prstom da je sačuvaš u Fotografije.";
     tijelo.append(img, hint);
     var spremno = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    spremno.catch(function () {}).then(function () { img.src = crtajZajedno(dan.kartica); });
+    spremno.catch(function () {}).then(function () { return ucitajCirilicu(); }).then(function () {
+      img.src = crtajZajedno(dan.kartica);
+    });
   }
 
   function lista(dan, tijelo) {
@@ -903,8 +905,8 @@
 
     g.textAlign = "center";
     g.fillStyle = "#4a2030";
-    g.font = "64px 'Great Vibes', cursive";
-    g.fillText(kartica.naslov || "", w / 2, 400);
+    g.font = "56px 'Great Vibes', cursive";
+    g.fillText(kartica.naslov || "", w / 2, 392);
 
     g.font = "italic 520 28px Fraunces, Georgia, serif";
     var y = 456;
@@ -924,26 +926,16 @@
     bijeloSrce(g, w / 2, y + 16, 0.42);
 
     var reci = kartica.reci || [];
-    y += 72;
-    reci.forEach(function (rec, i) {
-      var zadnja = i === reci.length - 1;
-      var predzadnja = i === reci.length - 2;
-      if (zadnja) y += 36;
-      if (predzadnja) {
-        g.fillStyle = "#8e3a52";
-        g.font = "600 24px Outfit, sans-serif";
-      } else if (zadnja) {
-        g.fillStyle = "#c45b78";
-        g.font = "64px 'Great Vibes', cursive";
-      } else if (i % 2 === 0) {
-        g.fillStyle = "#4a2030";
-        g.font = "40px 'Great Vibes', cursive";
-      } else {
-        g.fillStyle = "#4a2030";
-        g.font = "italic 520 28px Fraunces, Georgia, serif";
-      }
-      g.fillText(rec, w / 2, y);
-      y += zadnja ? 72 : 56;
+    y += 52;
+    reci.forEach(function (rec) {
+      var njezina = /[А-Яа-яЁё]/.test(rec) || rec === "heheh";
+      g.fillStyle = njezina ? "#c45b78" : "#4a2030";
+      g.font = "italic 520 26px Fraunces, Georgia, serif";
+      prelomi(g, rec, 600).forEach(function (linija) {
+        g.fillText(linija, w / 2, y);
+        y += 36;
+      });
+      y += 10;
     });
 
     g.fillStyle = "#8e3a52";
@@ -952,6 +944,17 @@
     potpisVrle(g, w / 2, h - 80);
 
     return c.toDataURL("image/png");
+  }
+
+  function ucitajCirilicu() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var slova = "Управу сииии";
+    var probe = document.createElement("span");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;left:-9999px;font:italic 520 28px Fraunces,Georgia,serif";
+    probe.textContent = slova;
+    document.body.appendChild(probe);
+    return document.fonts.load("italic 520 28px Fraunces", slova).catch(function () {});
   }
 
   function prelomi(g, tekst, max) {
