@@ -925,36 +925,74 @@
     g.stroke();
     bijeloSrce(g, w / 2, y + 16, 0.42);
 
-    var reci = kartica.reci || [];
-    y += 52;
-    reci.forEach(function (rec) {
-      var njezina = /[А-Яа-яЁё]/.test(rec) || rec === "heheh";
-      g.fillStyle = njezina ? "#c45b78" : "#4a2030";
-      g.font = "italic 520 26px Fraunces, Georgia, serif";
-      prelomi(g, rec, 600).forEach(function (linija) {
-        g.fillText(linija, w / 2, y);
-        y += 36;
-      });
-      y += 10;
+    y += 36;
+    (kartica.chat || []).forEach(function (osoba) {
+      y = chatOsoba(g, w, y, osoba);
+      y += 18;
     });
 
+    var dno = Math.max(y + 36, h - 170);
+    g.textAlign = "center";
     g.fillStyle = "#8e3a52";
     g.font = "500 24px Outfit, sans-serif";
-    g.fillText("Važi uvijek.", w / 2, h - 150);
-    potpisVrle(g, w / 2, h - 80);
+    g.fillText("Važi uvijek.", w / 2, dno);
+    potpisVrle(g, w / 2, dno + 70);
 
     return c.toDataURL("image/png");
   }
 
   function ucitajCirilicu() {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
-    var slova = "Управу сииии";
+    var slova = "александар беба Управу сииии 🫠";
     var probe = document.createElement("span");
     probe.setAttribute("aria-hidden", "true");
-    probe.style.cssText = "position:absolute;left:-9999px;font:italic 520 28px Fraunces,Georgia,serif";
+    probe.style.cssText = "position:absolute;left:-9999px;font:600 18px Outfit,sans-serif";
     probe.textContent = slova;
     document.body.appendChild(probe);
-    return document.fonts.load("italic 520 28px Fraunces", slova).catch(function () {});
+    return Promise.all([
+      document.fonts.load("600 18px Outfit", slova),
+      document.fonts.load("500 22px Fraunces", slova)
+    ]).catch(function () {});
+  }
+
+  function chatOsoba(g, w, y, osoba) {
+    var desno = osoba.strana !== "lijevo";
+    var rub = 78;
+    var maxW = 430;
+    g.font = "600 16px Outfit, sans-serif";
+    g.fillStyle = "#8e3a52";
+    g.textAlign = desno ? "right" : "left";
+    g.fillText((osoba.ko || "") + "  ·  Pinned", desno ? w - rub : rub, y);
+    y += 14;
+    (osoba.reci || []).forEach(function (rec) {
+      y += mjehur(g, rec, desno ? w - rub - maxW : rub, y, maxW, desno) + 8;
+    });
+    g.textAlign = "center";
+    return y;
+  }
+
+  function mjehur(g, tekst, x, y, maxW, desno) {
+    g.font = "500 22px Fraunces, Georgia, serif";
+    g.textAlign = "left";
+    var linije = prelomi(g, tekst, maxW - 32);
+    var sirina = 0;
+    linije.forEach(function (l) {
+      sirina = Math.max(sirina, g.measureText(l).width);
+    });
+    sirina = Math.min(maxW, Math.max(sirina + 32, 72));
+    var visina = linije.length * 28 + 20;
+    var bx = desno ? x + maxW - sirina : x;
+    g.fillStyle = desno ? "#fffdfb" : "#fff0f4";
+    okvir(g, bx, y, sirina, visina, 16);
+    g.fill();
+    g.strokeStyle = desno ? "#e7b4c4" : "#e2c27a";
+    g.lineWidth = 1.5;
+    g.stroke();
+    g.fillStyle = "#4a2030";
+    linije.forEach(function (l, i) {
+      g.fillText(l, bx + 16, y + 26 + i * 28);
+    });
+    return visina;
   }
 
   function prelomi(g, tekst, max) {
