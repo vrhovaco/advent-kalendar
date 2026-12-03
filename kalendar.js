@@ -139,7 +139,7 @@
 
     var uvod = document.createElement("p");
     uvod.className = "uvod";
-    uvod.textContent = "Jedna kutija svaki dan, od " + datumTekst(datumVrata(1)) + " do Božića, " + datumTekst(datumVrata(35)) + ".";
+    uvod.textContent = "Jedna kutija svaki dan, od " + datumTekst(datumVrata(1)) + " do Badnjeg večera, " + datumTekst(datumVrata(35)) + ".";
 
     var stanje = document.createElement("p");
     stanje.className = "stanje";
@@ -180,7 +180,7 @@
     var recenica;
     if (otkljucano) recenica = "Sve kutije možeš otvoriti dok uređuješ.";
     else if (danas < prva) recenica = "Prva kutija se otvara " + datumTekst(prva) + ".";
-    else if (danas === zadnja) recenica = "Danas je Božić.";
+    else if (danas === zadnja) recenica = "Danas je Badnje veče.";
     else if (danas > zadnja) recenica = "Sve kutije su tu.";
     else recenica = "Danas možeš otvoriti sve do " + datumTekst(danas) + ".";
     el.appendChild(document.createTextNode(recenica + " "));
@@ -347,7 +347,7 @@
     if (dan.dan === 35) {
       var bozic = document.createElement("span");
       bozic.className = "bozic-natpis";
-      bozic.textContent = "Božić";
+      bozic.textContent = "Badnje veče";
       poklopac.appendChild(bozic);
     }
 
@@ -371,7 +371,7 @@
 
   function aria(dan, iso, otvoreno) {
     var stanje = !moze(iso) ? "zaključano" : (otvoreno ? "već otvoreno" : "može da se otvori");
-    var ime = dan.dan === 35 ? "Božićna kutija" : ("Kutija " + dan.dan);
+    var ime = dan.dan === 35 ? "Kutija za Badnje veče" : ("Kutija " + dan.dan);
     return ime + ", " + lepoGodina(iso) + ", " + stanje;
   }
 
@@ -437,7 +437,7 @@
 
     var datum = document.createElement("p");
     datum.className = "list-datum";
-    datum.textContent = (dan.dan === 35 ? "Božićna kutija" : ("Kutija " + dan.dan)) + " · " + lepoGodina(iso);
+    datum.textContent = (dan.dan === 35 ? "Kutija za Badnje veče" : ("Kutija " + dan.dan)) + " · " + lepoGodina(iso);
 
     list.append(hv, datum);
 

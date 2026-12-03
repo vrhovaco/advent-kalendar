@@ -605,7 +605,8 @@ button {
   top: 74%;
   transform: translateX(-50%);
   font-family: "Great Vibes", cursive;
-  font-size: 1.55rem;
+  font-size: 1.35rem;
+  white-space: nowrap;
   line-height: 1;
   color: var(--broj);
 }
