@@ -314,6 +314,11 @@ button {
   background: #3a2430;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22);
 }
+.boja-bobicasta .filmsko {
+  box-shadow:
+    0 0 0 5px #fff7f8,
+    0 4px 8px rgba(0, 0, 0, 0.22);
+}
 .filmsko::before,
 .filmsko::after {
   content: "";
