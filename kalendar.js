@@ -7,7 +7,16 @@
     return;
   }
 
-  var KLJUC = "advent-valentina-" + (K.pamcenje || 1);
+  function jeTest() {
+    try {
+      return new URLSearchParams(window.location.search).get("t") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var test = jeTest();
+  var KLJUC = "advent-valentina-" + (test ? "test" : (K.pamcenje || 1));
   try { localStorage.removeItem("advent-valentina-otvoreno"); } catch (e) {}
   var MJESECI = [
     "januara", "februara", "marta", "aprila", "maja", "juna",
@@ -22,7 +31,7 @@
     vauzer: "obećanje"
   };
 
-  var otkljucano = K.otkljucano === true;
+  var otkljucano = K.otkljucano === true || test;
   var zadnjeFokus = null;
   var toastTimer = 0;
 
@@ -178,7 +187,8 @@
     var n = procitaj().size;
     el.replaceChildren();
     var recenica;
-    if (otkljucano) recenica = "Sve kutije možeš otvoriti dok uređuješ.";
+    if (test) recenica = "Test. Sve kutije možeš otvoriti.";
+    else if (otkljucano) recenica = "Sve kutije možeš otvoriti dok uređuješ.";
     else if (danas < prva) recenica = "Prva kutija se otvara " + datumTekst(prva) + ".";
     else if (danas === zadnja) recenica = "Danas je Badnje veče.";
     else if (danas > zadnja) recenica = "Sve kutije su tu.";
@@ -891,7 +901,10 @@
   });
 
   var trakaPregled = document.getElementById("pregled");
-  if (otkljucano) {
+  if (test) {
+    trakaPregled.hidden = false;
+    trakaPregled.textContent = "Test. Bez ?t=1 kutije idu po danu.";
+  } else if (otkljucano) {
     trakaPregled.hidden = false;
     trakaPregled.textContent = "Sve kutije su otključane dok uređuješ. Kad završiš, stavi otkljucano: false.";
   }
@@ -917,7 +930,7 @@
   }
 
   function prikaziUpozorenje() {
-    if (!preskocilaJuce()) return;
+    if (test || !preskocilaJuce()) return;
     var sloj = document.createElement("div");
     sloj.className = "upozorenje";
     sloj.setAttribute("role", "dialog");
