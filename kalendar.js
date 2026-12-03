@@ -575,6 +575,7 @@
       vuce = false;
       trag = [{ t: performance.now(), y: startY }];
       naMediju = !!(e.target.closest && e.target.closest("video, audio, a, input, textarea"));
+      list.dataset.krenuo = String(pomak);
       list.style.transition = "none";
     }, { passive: true });
 
@@ -589,9 +590,7 @@
       trag.push({ t: performance.now(), y: y });
       if (trag.length > 6) trag.shift();
       var sljedeci = pomak + delta;
-      if (sljedeci < krajPoz) {
-        sljedeci = krajPoz - Math.min((krajPoz - sljedeci) * 0.45, 130);
-      }
+      if (sljedeci < 0) sljedeci = -Math.min(-sljedeci * 0.3, 36);
       stavi(sljedeci);
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
@@ -612,9 +611,12 @@
         setTimeout(zatvoriList, 400);
         return;
       }
+      var krenuo = Number(list.dataset.krenuo);
+      var odKraja = krenuo <= krajPoz + 28;
       var cilj = pomak;
-      if (brzina < -0.4 && pomak < otvoren) cilj = krajPoz;
+      if (pomak < krajPoz && (pomak < krajPoz * 0.5 || (odKraja && brzina < -0.3))) cilj = 0;
       else if (pomak < krajPoz) cilj = krajPoz;
+      else if (brzina < -0.4 && pomak < otvoren) cilj = krajPoz;
       else if (pomak > otvoren) cilj = otvoren;
       else if (brzina > 0.7) cilj = otvoren;
       stavi(cilj, "transform 0.42s ease");
