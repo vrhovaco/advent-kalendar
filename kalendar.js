@@ -515,74 +515,113 @@
     zavjesa.hidden = false;
     document.body.classList.add("list-otvoren");
     veziPovlacenje(list);
-    sadrzaj.scrollTop = 0;
     zatvori.focus({ preventScroll: true });
-    requestAnimationFrame(function () { sadrzaj.scrollTop = 0; });
   }
 
   function veziPovlacenje(list) {
+    var slovo = list.querySelector(".skriveno-slovo");
+    var ekran = window.innerHeight;
+    var vidljivo = Math.round(ekran * 0.76);
+    var krajPoz = slovo ? slovo.offsetHeight : 118;
+    var otvoren = krajPoz;
+    var pomak = otvoren;
+
+    function ciljOtvoren() {
+      krajPoz = slovo ? slovo.offsetHeight : 118;
+      return Math.max(krajPoz, list.offsetHeight - vidljivo);
+    }
     var aktivno = false;
     var startY = 0;
-    var pomak = 0;
-    var dizanje = false;
-    var saRucice = false;
+    var zadnjiY = 0;
+    var vuce = false;
+    var dirano = false;
+    var naMediju = false;
+    var trag = [];
+
+    function stavi(y, prijelaz) {
+      pomak = y;
+      list.style.transition = prijelaz || "none";
+      list.style.transform = "translateY(" + y + "px)";
+    }
+
+    function izmjeri() {
+      var novo = ciljOtvoren();
+      if (Math.abs(novo - otvoren) < 2) return;
+      otvoren = novo;
+      if (dirano) return;
+      stavi(otvoren, "transform 0.25s ease");
+    }
+
+    otvoren = ciljOtvoren();
+    stavi(otvoren + Math.round(ekran * 0.42));
+    requestAnimationFrame(function () {
+      if (dirano) return;
+      otvoren = ciljOtvoren();
+      stavi(otvoren, "transform 0.42s cubic-bezier(0.22, 0.8, 0.2, 1)");
+    });
+
+    if (window.ResizeObserver) {
+      var pratilac = new ResizeObserver(izmjeri);
+      pratilac.observe(list);
+    }
+    list.querySelectorAll("img").forEach(function (img) {
+      if (!img.complete) img.addEventListener("load", izmjeri, { once: true });
+    });
 
     list.addEventListener("touchstart", function (e) {
       if (e.touches.length !== 1) return;
       aktivno = true;
-      startY = e.touches[0].clientY;
-      pomak = 0;
-      dizanje = false;
-      saRucice = !!(e.target.closest && e.target.closest(".hvataljka"));
+      startY = zadnjiY = e.touches[0].clientY;
+      vuce = false;
+      trag = [{ t: performance.now(), y: startY }];
+      naMediju = !!(e.target.closest && e.target.closest("video, audio, a, input, textarea"));
       list.style.transition = "none";
-      list.style.animation = "none";
     }, { passive: true });
 
-    var sadrzaj = list.querySelector(".list-sadrzaj");
-
     list.addEventListener("touchmove", function (e) {
-      if (!aktivno) return;
-      var dy = e.touches[0].clientY - startY;
-      var kratak = sadrzaj.scrollHeight <= sadrzaj.clientHeight + 12;
-      var naDnu = sadrzaj.scrollTop + sadrzaj.clientHeight >= sadrzaj.scrollHeight - 8;
-      if (dy < 0 && (kratak || saRucice || naDnu)) {
-        dizanje = true;
-        pomak = Math.max(dy * 0.85, -150);
-        list.style.transform = "translateY(" + pomak + "px)";
-        if (e.cancelable) e.preventDefault();
-        return;
+      if (!aktivno || naMediju) return;
+      var y = e.touches[0].clientY;
+      if (!vuce && Math.abs(y - startY) < 8) return;
+      vuce = true;
+      dirano = true;
+      var delta = y - zadnjiY;
+      zadnjiY = y;
+      trag.push({ t: performance.now(), y: y });
+      if (trag.length > 6) trag.shift();
+      var sljedeci = pomak + delta;
+      if (sljedeci < krajPoz) {
+        sljedeci = krajPoz - Math.min((krajPoz - sljedeci) * 0.45, 130);
       }
-      if (dizanje) return;
-      if (dy <= 0 || sadrzaj.scrollTop > 2) {
-        pomak = 0;
-        list.style.transform = "";
-        return;
-      }
-      pomak = dy;
-      list.style.transform = "translateY(" + dy + "px)";
+      stavi(sljedeci);
       if (e.cancelable) e.preventDefault();
     }, { passive: false });
 
-    function kraj() {
+    function pusti() {
       if (!aktivno) return;
       aktivno = false;
-      list.style.transition = "transform 0.46s ease";
-      if (!dizanje && pomak > 72) {
-        list.style.transform = "translateY(110%)";
-        setTimeout(zatvoriList, 420);
-      } else {
-        list.style.transform = "translateY(0)";
-        setTimeout(function () {
-          list.style.transition = "";
-          list.style.transform = "";
-        }, 480);
+      if (!vuce) return;
+      var brzina = 0;
+      if (trag.length >= 2) {
+        var a = trag[0];
+        var b = trag[trag.length - 1];
+        var dt = b.t - a.t;
+        if (dt > 16) brzina = (b.y - a.y) / dt;
       }
-      pomak = 0;
-      dizanje = false;
+      if (pomak > otvoren + 72 || (brzina > 0.55 && pomak > otvoren)) {
+        stavi(Math.round(ekran * 1.15), "transform 0.42s ease");
+        setTimeout(zatvoriList, 400);
+        return;
+      }
+      var cilj = pomak;
+      if (brzina < -0.4 && pomak < otvoren) cilj = krajPoz;
+      else if (pomak < krajPoz) cilj = krajPoz;
+      else if (pomak > otvoren) cilj = otvoren;
+      else if (brzina > 0.7) cilj = otvoren;
+      stavi(cilj, "transform 0.42s ease");
     }
 
-    list.addEventListener("touchend", kraj);
-    list.addEventListener("touchcancel", kraj);
+    list.addEventListener("touchend", pusti);
+    list.addEventListener("touchcancel", pusti);
   }
 
   function napuni(dan, tijelo) {

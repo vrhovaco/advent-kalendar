@@ -740,6 +740,7 @@ button {
   display: flex;
   align-items: flex-end;
   justify-content: center;
+  overflow: hidden;
   background: rgba(74, 32, 48, 0.38);
 }
 
@@ -748,7 +749,7 @@ button {
   display: flex;
   flex-direction: column;
   overflow: visible;
-  margin-bottom: calc(-118px - env(safe-area-inset-bottom));
+  touch-action: none;
   border-radius: 26px 26px 0 0;
   background:
     radial-gradient(circle at 90% 0%, #ffe4ec, transparent 36%),
@@ -756,22 +757,16 @@ button {
   box-shadow: 0 -16px 40px rgba(74, 32, 48, 0.16);
   position: relative;
   z-index: 1;
-  animation: izvuci 0.42s cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
 .list-sadrzaj {
-  max-height: 76dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  scrollbar-width: none;
+  overflow: visible;
   padding: 8px 20px calc(18px + env(safe-area-inset-bottom));
 }
 
-.list-sadrzaj::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+.list video,
+.list audio {
+  touch-action: auto;
 }
 
 .skriveno-slovo {
@@ -788,11 +783,6 @@ button {
   line-height: 1;
   color: #8e3a52;
   pointer-events: none;
-}
-
-@keyframes izvuci {
-  0% { transform: translateY(100%); }
-  100% { transform: translateY(0); }
 }
 
 .hvataljka {
