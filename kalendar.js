@@ -139,7 +139,7 @@
 
     var uvod = document.createElement("p");
     uvod.className = "uvod";
-    uvod.textContent = "Jedna kutija svaki dan, od " + datumTekst(datumVrata(1)) + " do Badnjeg večera, " + datumTekst(datumVrata(35)) + ".";
+    uvod.textContent = "Jedna kutija svaki dan, od " + datumTekst(datumVrata(1)) + " do Badnje večeri, " + datumTekst(datumVrata(35)) + ".";
 
     var stanje = document.createElement("p");
     stanje.className = "stanje";
