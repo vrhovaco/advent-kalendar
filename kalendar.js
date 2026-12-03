@@ -409,9 +409,122 @@
   }
 
   var otvaranje = null;
+  var neBjeziDo = 0;
+  var zakljucan = false;
   var pokusaji = {};
   var TESKO = { 2: 2, 5: 3, 8: 4, 11: 2, 15: 5, 19: 3, 23: 6, 26: 3, 30: 4, 33: 2 };
   var SLOVA = "Obećavamdaćemozauvijekostatizajedno";
+  var ZADACI = { 2: "nadimak", 13: "slatkis", 20: "slovo", 27: "ko", 32: "gdje", 34: "volis", 35: "recenica" };
+
+  function skini(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/đ/g, "dj")
+      .replace(/[čć]/g, "c")
+      .replace(/š/g, "s")
+      .replace(/ž/g, "z")
+      .replace(/[.,!?…:;'"“”„]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function stisni(s) {
+    return skini(s).replace(/ /g, "");
+  }
+
+  function razmak(a, b) {
+    if (a === b) return 0;
+    var prev = [];
+    var i;
+    var j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        var cijena = prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1);
+        cur[j] = Math.min(cijena, prev[j] + 1, cur[j - 1] + 1);
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function nadimakOk(odg) {
+    var z = stisni(odg);
+    var mete = ["pace", "pache", "pacalinka", "pacalinko", "pacalinke", "tupan", "tupana", "tupane", "tupson", "tupsona", "tupsone", "tupsin", "beba", "bebo", "bebe", "bebica", "bebice", "bebicu", "bebicom"];
+    var i;
+    for (i = 0; i < mete.length; i++) {
+      var m = mete[i];
+      if (z === m) return true;
+      if (m.length >= 5 && z.indexOf(m) !== -1) return true;
+      if (m.length >= 6 && razmak(z, m) <= 1) return true;
+    }
+    return false;
+  }
+
+  function samoKurac(odg) {
+    var z = stisni(odg);
+    return z === "kurac" || z === "kurec";
+  }
+
+  function slatkisOk(odg) {
+    var s = skini(odg);
+    var z = stisni(odg);
+    if (s === "ti" || s === "tebe" || s === "tebi") return true;
+    if (z === "aleksandar" || z === "aleksandra" || z === "vrle" || z === "vrleta" || z === "vrletu") return true;
+    if (z.indexOf("tvojkurac") !== -1 || z.indexOf("tvojkurec") !== -1) return true;
+    if (samoKurac(odg)) return false;
+    var mete = ["cimetrolnic", "biskof", "biscof", "biskoff", "biscoff", "plazma", "kinderjaje", "kinderjoy", "palacink"];
+    var i;
+    if (z.indexOf("cimet") !== -1 && z.indexOf("rolnic") !== -1) return true;
+    if (z.indexOf("kinder") !== -1 && (z.indexOf("joy") !== -1 || z.indexOf("jaj") !== -1)) return true;
+    for (i = 0; i < mete.length; i++) {
+      if (z.indexOf(mete[i]) !== -1) return true;
+      if (mete[i].length >= 6 && razmak(z, mete[i]) <= 1) return true;
+    }
+    return z === "kinder";
+  }
+
+  function slovoOk(dan, odg) {
+    var treba = stisni(SLOVA.charAt(dan - 2));
+    return !!treba && stisni(odg) === treba;
+  }
+
+  function koOk(odg) {
+    var s = skini(odg);
+    var z = stisni(odg);
+    if (s === "ja" || s === "ja sam" || z === "jasam") return true;
+    if (s === "sa mnom" || s === "s mnom" || z === "samnom" || z === "smnom") return true;
+    if (s === "ti i ja" || s === "ja i ti" || z === "tija" || z === "tiija" || z === "jaiti") return true;
+    if (z.indexOf("samnom") !== -1) return true;
+    if (s.indexOf("ti i ja") !== -1 || s.indexOf("ja i ti") !== -1) return true;
+    return false;
+  }
+
+  function gdjeOk(odg) {
+    var z = stisni(odg);
+    var mete = ["goodfood", "gudfud", "goodfud", "gudfood"];
+    var i;
+    for (i = 0; i < mete.length; i++) {
+      if (z === mete[i] || razmak(z, mete[i]) <= 1) return true;
+    }
+    return false;
+  }
+
+  function recenicaOk(odg) {
+    return stisni(odg) === "obecavamdacemozauvijekostatizajedno";
+  }
+
+  function odgovorTacan(dan, vrsta, odg) {
+    if (vrsta === "nadimak") return nadimakOk(odg);
+    if (vrsta === "slatkis") return slatkisOk(odg);
+    if (vrsta === "slovo") return slovoOk(dan, odg);
+    if (vrsta === "ko") return koOk(odg);
+    if (vrsta === "gdje") return gdjeOk(odg);
+    if (vrsta === "recenica") return recenicaOk(odg);
+    if (vrsta === "volis") return odg === "da";
+    return false;
+  }
 
   function klik(dan, btn) {
     var iso = isoDana(dan);
@@ -433,6 +546,16 @@
         return;
       }
     }
+    if (otvaranje && otvaranje.btn === btn) return;
+    if (!procitaj().has(dan.dan) && ZADACI[dan.dan]) {
+      prikaziZadatak(dan, btn);
+      return;
+    }
+    otvoriKutiju(dan, btn);
+  }
+
+  function otvoriKutiju(dan, btn) {
+    var iso = isoDana(dan);
     if (otvaranje && otvaranje.btn === btn) return;
     if (otvaranje) {
       clearTimeout(otvaranje.timer);
@@ -458,10 +581,138 @@
     otvaranje = { btn: btn, timer: timer };
   }
 
+  function prikaziZadatak(dan, btn) {
+    var vrsta = ZADACI[dan.dan];
+    var zavjesa = document.getElementById("zavjesa");
+    var pitanja = {
+      nadimak: "Napiši jedan svoj nadimak.",
+      slatkis: "Napiši jedan slatkiš koji voliš.",
+      slovo: "Napiši tajno slovo iz prošle kutije.",
+      ko: "Napiši s kim je bio moj prvi instant.",
+      gdje: "Gdje sam uslikao svoj prvi instant?",
+      volis: "Da li ti mene voliš?",
+      recenica: "Napiši čitavu tajnu rečenicu."
+    };
+    zavjesa.replaceChildren();
+    zavjesa.classList.add("za-zadatak");
+
+    var kartica = document.createElement("form");
+    kartica.className = "zadatak";
+    kartica.setAttribute("role", "dialog");
+    kartica.setAttribute("aria-modal", "true");
+    kartica.noValidate = true;
+
+    var pitanje = document.createElement("p");
+    pitanje.className = "zadatak-pitanje";
+    pitanje.textContent = pitanja[vrsta];
+    if (vrsta === "volis") pitanje.classList.add("zadatak-pitanje-visoko");
+    kartica.appendChild(pitanje);
+
+    var greska = document.createElement("p");
+    greska.className = "zadatak-greska";
+    greska.hidden = true;
+
+    if (vrsta === "volis") zakljucan = true;
+
+    function pokusaj(odg) {
+      if (odgovorTacan(dan.dan, vrsta, odg)) {
+        zakljucan = false;
+        zavjesa.classList.remove("za-zadatak");
+        zavjesa.hidden = true;
+        zavjesa.replaceChildren();
+        document.body.classList.remove("list-otvoren");
+        otvoriKutiju(dan, btn);
+        return;
+      }
+      greska.hidden = false;
+      greska.textContent = (vrsta === "slatkis" && samoKurac(odg))
+        ? "Dodaj tvoj ispred i pokušaj ponovo."
+        : "Pokušaj ponovo.";
+    }
+
+    if (vrsta === "gdje") {
+      var izbori = document.createElement("div");
+      izbori.className = "zadatak-red";
+      ["Good Food", "Woodstock", "Tamaris"].forEach(function (ime) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "zadatak-izbor";
+        b.textContent = ime;
+        b.addEventListener("click", function () { pokusaj(ime); });
+        izbori.appendChild(b);
+      });
+      kartica.append(izbori, greska);
+      zavjesa.appendChild(kartica);
+    } else if (vrsta !== "volis") {
+      var unos = document.createElement("input");
+      unos.className = "zadatak-unos";
+      unos.type = "text";
+      unos.autocomplete = "off";
+      unos.autocapitalize = "off";
+      unos.spellcheck = false;
+      unos.setAttribute("enterkeyhint", "done");
+      unos.setAttribute("aria-label", pitanja[vrsta]);
+      kartica.appendChild(unos);
+
+      if (vrsta === "recenica") {
+        var hint = document.createElement("p");
+        hint.className = "zadatak-hint";
+        hint.textContent = "Zadnje slovo je slovo ove kutije i ono je o.";
+        kartica.appendChild(hint);
+      }
+
+      var dalje = document.createElement("button");
+      dalje.type = "submit";
+      dalje.className = "zadatak-dalje";
+      dalje.textContent = "Otvori";
+      kartica.appendChild(dalje);
+      kartica.appendChild(greska);
+      kartica.addEventListener("submit", function (e) {
+        e.preventDefault();
+        pokusaj(unos.value);
+      });
+      zavjesa.appendChild(kartica);
+      unos.focus();
+    } else {
+      var red = document.createElement("div");
+      red.className = "zadatak-red";
+      var da = document.createElement("button");
+      da.type = "button";
+      da.className = "zadatak-da";
+      da.textContent = "Da";
+      var ne = document.createElement("button");
+      ne.type = "button";
+      ne.className = "zadatak-ne";
+      ne.textContent = "Ne";
+      var neKlik = 0;
+      da.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        pokusaj("da");
+      });
+      ne.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        neKlik += 1;
+        if (neKlik === 1) ne.textContent = "dobar pokusaj sad klikni gore";
+        else if (neKlik === 2) ne.textContent = "ALO klikni gore";
+        else if (neKlik === 3) pitanje.textContent = "Klikni ovjde \"Da\" znam da me volis";
+      });
+      red.append(da, ne);
+      kartica.append(red, greska);
+      zavjesa.appendChild(kartica);
+      da.focus();
+    }
+
+    zavjesa.hidden = false;
+    document.body.classList.add("list-otvoren");
+  }
+
   function prikazi(dan, btn) {
     zadnjeFokus = btn;
     var iso = isoDana(dan);
     var zavjesa = document.getElementById("zavjesa");
+    zavjesa.classList.remove("za-zadatak");
     zavjesa.replaceChildren();
 
     var list = document.createElement("div");
@@ -1155,23 +1406,26 @@
   }
 
   function zatvoriList() {
+    if (zakljucan) return;
     var zavjesa = document.getElementById("zavjesa");
     var zvuk = zavjesa.querySelector("audio");
     var film = zavjesa.querySelector("video");
     if (zvuk) zvuk.pause();
     if (film) film.pause();
     zavjesa.hidden = true;
+    zavjesa.classList.remove("za-zadatak");
     zavjesa.replaceChildren();
     document.body.classList.remove("list-otvoren");
     if (zadnjeFokus) zadnjeFokus.focus();
   }
 
   document.getElementById("zavjesa").addEventListener("click", function (e) {
+    if (zakljucan || Date.now() < neBjeziDo) return;
     if (e.target.id === "zavjesa") zatvoriList();
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
+    if (e.key !== "Escape" || zakljucan) return;
     var up = document.querySelector(".upozorenje");
     if (up) { up.remove(); return; }
     zatvoriList();

@@ -1015,6 +1015,105 @@ button {
   box-shadow: 0 10px 24px rgba(74, 32, 48, 0.1);
 }
 
+.zavjesa.za-zadatak {
+  align-items: flex-start;
+  justify-content: center;
+  padding: 8vh 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.zadatak {
+  width: min(420px, 100%);
+  margin: 0;
+  padding: 22px 18px 18px;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 90% 0%, #ffe4ec, transparent 36%),
+    var(--papir);
+  box-shadow: 0 16px 40px rgba(74, 32, 48, 0.16);
+}
+
+.zadatak-pitanje-visoko {
+  min-height: 3.8em;
+}
+
+.zadatak-pitanje {
+  margin: 0 0 14px;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 640;
+  line-height: 1.25;
+}
+
+.zadatak-unos {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1.5px solid #f0c9d4;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--mastilo);
+  font: 16px Outfit, sans-serif;
+}
+
+.zadatak-hint,
+.zadatak-greska {
+  margin: 10px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.zadatak-hint { color: var(--priguseno); }
+.zadatak-greska { color: var(--bobica); }
+
+.zadatak-red {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.zadatak-dalje,
+.zadatak-da,
+.zadatak-ne,
+.zadatak-izbor {
+  position: static;
+  transform: none;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.zadatak-red .zadatak-da,
+.zadatak-red .zadatak-ne,
+.zadatak-red .zadatak-izbor {
+  margin-top: 0;
+}
+
+.zadatak-dalje,
+.zadatak-da {
+  border: 0;
+  background: var(--bobica);
+  color: #fff7f8;
+}
+
+.zadatak-ne,
+.zadatak-izbor {
+  border: 1.5px solid #f0c9d4;
+  background: #fff;
+  color: var(--mastilo);
+}
+
+.zadatak-ne {
+  white-space: normal;
+  line-height: 1.25;
+  padding: 12px 16px;
+}
+
 .zatvori {
   width: 100%;
   min-height: 52px;
