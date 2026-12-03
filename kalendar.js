@@ -7,16 +7,22 @@
     return;
   }
 
-  function jeTest() {
+  function testParam() {
     try {
-      return new URLSearchParams(window.location.search).get("t") === "1";
+      var q = new URLSearchParams(window.location.search);
+      if (!q.has("t")) return null;
+      return q.get("t");
     } catch (e) {
-      return false;
+      return null;
     }
   }
 
-  var test = jeTest();
-  var KLJUC = "advent-valentina-" + (test ? "test" : (K.pamcenje || 1));
+  var testVrijednost = testParam();
+  var testOtvoreno = testVrijednost === "1";
+  var testZatvoreno = testVrijednost !== null && !testOtvoreno;
+  var test = testOtvoreno || testZatvoreno;
+  var privremeno = new Set();
+  var KLJUC = testZatvoreno ? "" : ("advent-valentina-" + (testOtvoreno ? "test" : (K.pamcenje || 1)));
   try { localStorage.removeItem("advent-valentina-otvoreno"); } catch (e) {}
   var MJESECI = [
     "januara", "februara", "marta", "aprila", "maja", "juna",
@@ -82,6 +88,7 @@
   }
 
   function procitaj() {
+    if (testZatvoreno) return new Set(privremeno);
     try {
       var raw = JSON.parse(localStorage.getItem(KLJUC) || "[]");
       if (!Array.isArray(raw)) return new Set();
@@ -92,6 +99,10 @@
   }
 
   function sacuvaj(set) {
+    if (testZatvoreno) {
+      privremeno = new Set(set);
+      return;
+    }
     try {
       localStorage.setItem(KLJUC, JSON.stringify(Array.from(set)));
     } catch (e) {}
@@ -187,7 +198,8 @@
     var n = procitaj().size;
     el.replaceChildren();
     var recenica;
-    if (test) recenica = "Test. Sve kutije možeš otvoriti.";
+    if (testZatvoreno) recenica = "Test. Kutije su zatvorene, možeš da ih otvaraš.";
+    else if (testOtvoreno) recenica = "Test. Sve kutije možeš otvoriti.";
     else if (otkljucano) recenica = "Sve kutije možeš otvoriti dok uređuješ.";
     else if (danas < prva) recenica = "Prva kutija se otvara " + datumTekst(prva) + ".";
     else if (danas === zadnja) recenica = "Danas je Badnje veče.";
@@ -391,7 +403,9 @@
     dani().forEach(function (dan) { mreza.appendChild(napraviKutiju(dan)); });
     osvjeziStanje();
     var dno = document.getElementById("dno");
-    dno.textContent = "Otvorene kutije ostaju otvorene na ovom telefonu.";
+    dno.textContent = testZatvoreno
+      ? "Osvježi stranicu i kutije su opet zatvorene."
+      : "Otvorene kutije ostaju otvorene na ovom telefonu.";
   }
 
   var otvaranje = null;
@@ -501,7 +515,9 @@
     zavjesa.hidden = false;
     document.body.classList.add("list-otvoren");
     veziPovlacenje(list);
-    zatvori.focus();
+    sadrzaj.scrollTop = 0;
+    zatvori.focus({ preventScroll: true });
+    requestAnimationFrame(function () { sadrzaj.scrollTop = 0; });
   }
 
   function veziPovlacenje(list) {
@@ -1121,7 +1137,10 @@
   });
 
   var trakaPregled = document.getElementById("pregled");
-  if (test) {
+  if (testZatvoreno) {
+    trakaPregled.hidden = false;
+    trakaPregled.textContent = "Test zatvorenih kutija. Teške traže više klikova.";
+  } else if (testOtvoreno) {
     trakaPregled.hidden = false;
     trakaPregled.textContent = "Test. Bez ?t=1 kutije idu po danu.";
   } else if (otkljucano) {

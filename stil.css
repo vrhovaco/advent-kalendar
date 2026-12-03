@@ -756,11 +756,11 @@ button {
   box-shadow: 0 -16px 40px rgba(74, 32, 48, 0.16);
   position: relative;
   z-index: 1;
-  animation: izvuci 0.78s cubic-bezier(0.22, 0.8, 0.2, 1);
+  animation: izvuci 0.42s cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
 .list-sadrzaj {
-  max-height: min(92dvh, 100%);
+  max-height: 76dvh;
   overflow: auto;
   overscroll-behavior: contain;
   touch-action: pan-y;
@@ -791,8 +791,7 @@ button {
 }
 
 @keyframes izvuci {
-  0% { transform: translateY(52px); }
-  68% { transform: translateY(-24px); }
+  0% { transform: translateY(100%); }
   100% { transform: translateY(0); }
 }
 
