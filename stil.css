@@ -745,11 +745,10 @@ button {
 
 .list {
   width: min(440px, 100%);
-  max-height: min(92dvh, 100%);
-  overflow: auto;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  padding: 8px 20px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  margin-bottom: calc(-118px - env(safe-area-inset-bottom));
   border-radius: 26px 26px 0 0;
   background:
     radial-gradient(circle at 90% 0%, #ffe4ec, transparent 36%),
@@ -760,18 +759,34 @@ button {
   animation: izvuci 0.78s cubic-bezier(0.22, 0.8, 0.2, 1);
 }
 
+.list-sadrzaj {
+  max-height: min(92dvh, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  padding: 8px 20px calc(18px + env(safe-area-inset-bottom));
+}
+
+.list-sadrzaj::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .skriveno-slovo {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  right: 0;
-  bottom: calc(22px + env(safe-area-inset-bottom));
+  flex: none;
+  height: 118px;
   margin: 0;
-  text-align: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: Fraunces, Georgia, serif;
-  font-size: 2.6rem;
+  font-size: 2.8rem;
   font-weight: 640;
-  color: #fff7f8;
+  line-height: 1;
+  color: #8e3a52;
   pointer-events: none;
 }
 

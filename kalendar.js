@@ -450,17 +450,14 @@
     var zavjesa = document.getElementById("zavjesa");
     zavjesa.replaceChildren();
 
-    var slovo = document.createElement("p");
-    slovo.className = "skriveno-slovo";
-    slovo.setAttribute("aria-hidden", "true");
-    slovo.textContent = SLOVA.charAt(dan.dan - 1) || "";
-    zavjesa.appendChild(slovo);
-
     var list = document.createElement("div");
     list.className = "list";
     list.setAttribute("role", "dialog");
     list.setAttribute("aria-modal", "true");
     list.setAttribute("aria-label", dan.naslov || ("Kutija " + dan.dan));
+
+    var sadrzaj = document.createElement("div");
+    sadrzaj.className = "list-sadrzaj";
 
     var hv = document.createElement("div");
     hv.className = "hvataljka";
@@ -469,31 +466,37 @@
     datum.className = "list-datum";
     datum.textContent = (dan.dan === 35 ? "Kutija za Badnje veče" : ("Kutija " + dan.dan)) + " · " + lepoGodina(iso);
 
-    list.append(hv, datum);
+    sadrzaj.append(hv, datum);
 
     if (dan.primjer) {
       var pr = document.createElement("p");
       pr.className = "primjer-oznaka";
       pr.textContent = "Primjer";
-      list.appendChild(pr);
+      sadrzaj.appendChild(pr);
     }
 
     var naslov = document.createElement("h2");
     naslov.className = "list-naslov";
     naslov.textContent = dan.naslov || "";
-    list.appendChild(naslov);
+    sadrzaj.appendChild(naslov);
 
     var tijelo = document.createElement("div");
     napuni(dan, tijelo);
-    list.appendChild(tijelo);
+    sadrzaj.appendChild(tijelo);
 
     var zatvori = document.createElement("button");
     zatvori.type = "button";
     zatvori.className = "zatvori";
     zatvori.textContent = "Zatvori";
     zatvori.addEventListener("click", zatvoriList);
-    list.appendChild(zatvori);
+    sadrzaj.appendChild(zatvori);
 
+    var slovo = document.createElement("p");
+    slovo.className = "skriveno-slovo";
+    slovo.setAttribute("aria-hidden", "true");
+    slovo.textContent = SLOVA.charAt(dan.dan - 1) || "";
+
+    list.append(sadrzaj, slovo);
     zavjesa.appendChild(list);
     zavjesa.hidden = false;
     document.body.classList.add("list-otvoren");
@@ -519,19 +522,22 @@
       list.style.animation = "none";
     }, { passive: true });
 
+    var sadrzaj = list.querySelector(".list-sadrzaj");
+
     list.addEventListener("touchmove", function (e) {
       if (!aktivno) return;
       var dy = e.touches[0].clientY - startY;
-      var kratak = list.scrollHeight <= list.clientHeight + 12;
-      if (dy < 0 && list.scrollTop <= 2 && (kratak || saRucice)) {
+      var kratak = sadrzaj.scrollHeight <= sadrzaj.clientHeight + 12;
+      var naDnu = sadrzaj.scrollTop + sadrzaj.clientHeight >= sadrzaj.scrollHeight - 8;
+      if (dy < 0 && (kratak || saRucice || naDnu)) {
         dizanje = true;
-        pomak = Math.max(dy * 0.72, -120);
+        pomak = Math.max(dy * 0.85, -150);
         list.style.transform = "translateY(" + pomak + "px)";
         if (e.cancelable) e.preventDefault();
         return;
       }
       if (dizanje) return;
-      if (dy <= 0 || list.scrollTop > 2) {
+      if (dy <= 0 || sadrzaj.scrollTop > 2) {
         pomak = 0;
         list.style.transform = "";
         return;
