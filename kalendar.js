@@ -837,18 +837,34 @@
   }
 
   function zaglavljeObecanja(g, w) {
-    bijeloSrce(g, w / 2, 112, 1);
-    g.textAlign = "center";
+    bijeloSrce(g, w / 2, 108, 1);
     g.fillStyle = "#8e3a52";
-    g.font = "56px 'Great Vibes', cursive";
-    g.fillText("Obećanje", w / 2, 188);
-    g.font = "500 20px Outfit, sans-serif";
-    g.fillText("od Vrleta", w / 2, 222);
+    g.textAlign = "left";
+    g.font = "54px 'Great Vibes', cursive";
+    var obecanje = "Obećanje";
+    var sirinaObecanja = g.measureText(obecanje).width;
+    g.font = "500 22px Outfit, sans-serif";
+    var od = "od Vrleta";
+    var sirinaOd = g.measureText(od).width;
+    var razmak = 12;
+    var pocetak = (w - sirinaObecanja - razmak - sirinaOd) / 2;
+    g.font = "54px 'Great Vibes', cursive";
+    g.fillText(obecanje, pocetak, 184);
+    g.font = "500 22px Outfit, sans-serif";
+    g.fillText(od, pocetak + sirinaObecanja + razmak, 176);
+    g.textAlign = "center";
     g.font = "640 30px Fraunces, Georgia, serif";
-    g.fillText("za Valentinu", w / 2, 260);
+    g.fillText("za Valentinu", w / 2, 228);
     g.fillStyle = "#c45b78";
+    g.textAlign = "left";
     g.font = "42px 'Great Vibes', cursive";
-    g.fillText("moju bebicu", w / 2, 308);
+    var bebica = "moju bebicu";
+    var sirinaBebice = g.measureText(bebica).width;
+    var srce = 26;
+    var lijevo = (w - sirinaBebice - 12 - srce) / 2;
+    g.fillText(bebica, lijevo, 274);
+    bijeloSrce(g, lijevo + sirinaBebice + 12 + srce / 2, 264, 0.58);
+    g.textAlign = "center";
   }
 
   function potpisVrle(g, x, y) {
@@ -905,15 +921,15 @@
 
     g.textAlign = "center";
     g.fillStyle = "#4a2030";
-    g.font = "56px 'Great Vibes', cursive";
-    g.fillText(kartica.naslov || "", w / 2, 392);
+    g.font = "74px 'Great Vibes', cursive";
+    g.fillText(kartica.naslov || "", w / 2, 408);
 
-    g.font = "italic 520 28px Fraunces, Georgia, serif";
-    var y = 456;
+    g.font = "italic 520 26px Fraunces, Georgia, serif";
+    var y = 468;
     String(kartica.recenica || "").split("\n").forEach(function (pasus) {
-      prelomi(g, pasus, 640).forEach(function (linija) {
+      prelomi(g, pasus, 720).forEach(function (linija) {
         g.fillText(linija, w / 2, y);
-        y += 40;
+        y += 38;
       });
     });
 
