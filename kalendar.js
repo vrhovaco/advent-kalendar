@@ -631,7 +631,7 @@
       film.appendChild(frame);
       var o = document.createElement("p");
       o.className = "potpis";
-      o.textContent = dan.tekst || "";
+      tekst(o, dan.tekst);
       tijelo.append(film, o);
       return;
     }
