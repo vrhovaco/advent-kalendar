@@ -785,6 +785,24 @@ button {
   pointer-events: none;
 }
 
+.skriveno-slovo-hint {
+  height: auto;
+  min-height: 118px;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 22px calc(18px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.skriveno-hint {
+  max-width: 26rem;
+  font-family: Outfit, sans-serif;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--priguseno);
+}
+
 .hvataljka {
   width: 42px;
   height: 4px;

@@ -760,6 +760,13 @@
     slovo.className = "skriveno-slovo";
     slovo.setAttribute("aria-hidden", "true");
     slovo.textContent = SLOVA.charAt(dan.dan - 1) || "";
+    if (dan.dan === 19) {
+      slovo.classList.add("skriveno-slovo-hint");
+      var hint = document.createElement("span");
+      hint.className = "skriveno-hint";
+      hint.textContent = "Trebala bi možda sve prethodne kartice provjeriti da vidiš koja su slova i da li je redoslijed bitan.";
+      slovo.appendChild(hint);
+    }
 
     list.append(sadrzaj, slovo);
     zavjesa.appendChild(list);
