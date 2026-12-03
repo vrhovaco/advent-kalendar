@@ -395,6 +395,9 @@
   }
 
   var otvaranje = null;
+  var pokusaji = {};
+  var TESKO = { 2: 2, 5: 3, 8: 4, 11: 2, 15: 5, 19: 3, 23: 6, 26: 3, 30: 4, 33: 2 };
+  var SLOVA = "Obećavamdaćemozauvijekostatizajedno";
 
   function klik(dan, btn) {
     var iso = isoDana(dan);
@@ -404,6 +407,17 @@
       btn.classList.add("trese");
       toast("Još nije vrijeme. Ova kutija se otvara " + datumTekst(iso) + ".");
       return;
+    }
+    var treba = TESKO[dan.dan] || 1;
+    if (!procitaj().has(dan.dan) && treba > 1) {
+      pokusaji[dan.dan] = (pokusaji[dan.dan] || 0) + 1;
+      if (pokusaji[dan.dan] < treba) {
+        btn.classList.remove("trese");
+        void btn.offsetWidth;
+        btn.classList.add("trese");
+        toast("Nastavi da klikas. Ovu je teško otvoriti.");
+        return;
+      }
     }
     if (otvaranje && otvaranje.btn === btn) return;
     if (otvaranje) {
@@ -435,6 +449,12 @@
     var iso = isoDana(dan);
     var zavjesa = document.getElementById("zavjesa");
     zavjesa.replaceChildren();
+
+    var slovo = document.createElement("p");
+    slovo.className = "skriveno-slovo";
+    slovo.setAttribute("aria-hidden", "true");
+    slovo.textContent = SLOVA.charAt(dan.dan - 1) || "";
+    zavjesa.appendChild(slovo);
 
     var list = document.createElement("div");
     list.className = "list";
@@ -485,18 +505,32 @@
     var aktivno = false;
     var startY = 0;
     var pomak = 0;
+    var dizanje = false;
+    var saRucice = false;
 
     list.addEventListener("touchstart", function (e) {
-      if (e.touches.length !== 1 || list.scrollTop > 2) return;
+      if (e.touches.length !== 1) return;
       aktivno = true;
       startY = e.touches[0].clientY;
       pomak = 0;
+      dizanje = false;
+      saRucice = !!(e.target.closest && e.target.closest(".hvataljka"));
       list.style.transition = "none";
+      list.style.animation = "none";
     }, { passive: true });
 
     list.addEventListener("touchmove", function (e) {
       if (!aktivno) return;
       var dy = e.touches[0].clientY - startY;
+      var kratak = list.scrollHeight <= list.clientHeight + 12;
+      if (dy < 0 && list.scrollTop <= 2 && (kratak || saRucice)) {
+        dizanje = true;
+        pomak = Math.max(dy * 0.72, -120);
+        list.style.transform = "translateY(" + pomak + "px)";
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
+      if (dizanje) return;
       if (dy <= 0 || list.scrollTop > 2) {
         pomak = 0;
         list.style.transform = "";
@@ -510,18 +544,19 @@
     function kraj() {
       if (!aktivno) return;
       aktivno = false;
-      list.style.transition = "transform 0.28s ease";
-      if (pomak > 72) {
+      list.style.transition = "transform 0.46s ease";
+      if (!dizanje && pomak > 72) {
         list.style.transform = "translateY(110%)";
-        setTimeout(zatvoriList, 240);
+        setTimeout(zatvoriList, 420);
       } else {
         list.style.transform = "translateY(0)";
         setTimeout(function () {
           list.style.transition = "";
           list.style.transform = "";
-        }, 280);
+        }, 480);
       }
       pomak = 0;
+      dizanje = false;
     }
 
     list.addEventListener("touchend", kraj);

@@ -755,12 +755,30 @@ button {
     radial-gradient(circle at 90% 0%, #ffe4ec, transparent 36%),
     var(--papir);
   box-shadow: 0 -16px 40px rgba(74, 32, 48, 0.16);
-  animation: izvuci 0.32s ease;
+  position: relative;
+  z-index: 1;
+  animation: izvuci 0.78s cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+.skriveno-slovo {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  margin: 0;
+  text-align: center;
+  font-family: Fraunces, Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 640;
+  color: #fff7f8;
+  pointer-events: none;
 }
 
 @keyframes izvuci {
-  from { transform: translateY(18px); }
-  to { transform: translateY(0); }
+  0% { transform: translateY(52px); }
+  68% { transform: translateY(-24px); }
+  100% { transform: translateY(0); }
 }
 
 .hvataljka {
